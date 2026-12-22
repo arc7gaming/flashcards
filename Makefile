@@ -13,6 +13,10 @@ bin/deck.o: deck.c
 	mkdir -p bin
 	$(CC) $(CFLAGS) -c deck.c -o bin/deck.o
 
+testdeck: deck.c
+	mkdir -p bin
+	$(CC) $(CFLAGS) deck.c -o bin/deck.o -DTEST
+
 clean:
 	rm -rf bin
-	rm cards.txt
+	rm -f cards.txt
