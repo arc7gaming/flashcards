@@ -21,7 +21,8 @@ void readFile(Deck deck) {
     } else if (i == 1) {
       back = strdup(line);
       i = 0;
-      enq(deck, front, back, 0);
+      Card newCard = createNewCard(front, back, 1);
+      enq(deck, newCard);
     }
   }
   fclose(fp);
@@ -32,15 +33,15 @@ void runCards(Deck deck) {
   printf("Enter q to quit");
 
   for (;;) {
-    Card *current_card = deq(deck);
+    Card current_card = deq(deck);
 
-    printf("\n%s\n", current_card->text[0]);
+    printf("\n%s\n", current_card->front);
 
     printf("Enter to see back: ");
 
     getc(stdin);
 
-    printf("\n%s\n", current_card->text[1]);
+    printf("\n%s\n", current_card->back);
 
     printf("Enter fail/pass(1/2): ");
 
@@ -54,16 +55,15 @@ void runCards(Deck deck) {
         } else { // fail
           x = 1;
         }
-        enq(deck, current_card->text[0], current_card->text[1],
-            current_card->val + x);
+        Card newCard = createNewCard(current_card->front, current_card->back,
+                                     current_card->value + x);
+        enq(deck, newCard);
         break;
       } else {
-        enq(deck, current_card->text[0], current_card->text[1],
-            current_card->val);
-        free(current_card->text[0]);
-        free(current_card->text[1]);
-        free(current_card->text);
-        free(current_card);
+        Card newCard = createNewCard(current_card->front, current_card->back,
+                                     current_card->value + x);
+        enq(deck, newCard);
+        destroyDeck(deck);
         return;
       }
     }
@@ -97,7 +97,8 @@ void addCard(Deck deck) {
 
   char *front_copy = strdup(front);
   char *back_copy = strdup(back);
-  enq(deck, front_copy, back_copy, 0);
+  Card newCard = createNewCard(front_copy, back_copy, 1);
+  enq(deck, newCard);
 
   fclose(fp);
 }
@@ -106,9 +107,9 @@ void emptyQueue(Deck deck) {
   FILE *fp = fopen("cards_temp.txt", "w");
 
   while (!isEmpty(deck)) {
-    Card *current_card = deq(deck);
-    fputs(current_card->text[0], fp);
-    fputs(current_card->text[1], fp);
+    Card current_card = deq(deck);
+    fputs(current_card->front, fp);
+    fputs(current_card->back, fp);
 
     free(current_card);
   }
@@ -121,7 +122,7 @@ void emptyQueue(Deck deck) {
 
 int main(int argc, char **argv) {
 
-  Deck deck = newDeck();
+  Deck deck = createNewDeck();
   readFile(deck);
 
   for (;;) {

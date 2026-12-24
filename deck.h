@@ -1,20 +1,51 @@
 #ifndef DECK_H
 #define DECK_H
 
-typedef struct Card {
-  char **text;
-  int val;
-  struct Card *next;
-} Card;
+#include <stdbool.h>
+#include <stddef.h>
 
-typedef struct Card *Deck;
+typedef struct card *Card;
 
-Deck newDeck();
+typedef struct card {
+  size_t index;
+  size_t value;
+  char *front;
+  char *back;
+  Card left;
+  Card right;
+} card;
 
-int isEmpty(Deck deck);
+typedef struct deck *Deck;
 
-void enq(Deck deck, char *front, char *back, int x);
+typedef struct deck {
+  Card *cards;
+  size_t size;
+} deck;
 
-Card *deq(Deck deck);
+Deck createNewDeck();
+
+Card createNewCard(char *frontText, char *backText, size_t value);
+
+size_t parentIndex(size_t i);
+
+size_t leftIndex(size_t i);
+
+size_t rightIndex(size_t i);
+
+bool isEmpty(Deck deck);
+
+Card getMax(Deck deck);
+
+void swapCards(Card a, Card b);
+
+void maxHeapify(Deck deck, size_t i);
+
+void increaseKey(Deck deck, Card card, size_t newValue);
+
+void enq(Deck deck, Card card);
+
+Card deq(Deck deck);
+
+void destroyDeck(Deck deck);
 
 #endif

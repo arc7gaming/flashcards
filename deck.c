@@ -3,72 +3,140 @@
 #include <stdlib.h>
 #include <string.h>
 
-// httis://www.geeksforgeeks.org/c/c-program-to-implement-priority-queue/
+Deck createNewDeck() {
 
-Deck newDeck() {
+  Deck newDeck = malloc(sizeof(deck));
+  newDeck->cards = malloc(sizeof(Card));
+  newDeck->size = 0;
 
-  Deck deck = malloc(sizeof(Card));
-  deck->next = NULL;
-
-  return deck;
+  return newDeck;
 }
 
-int isEmpty(Deck deck) { return deck->next == NULL; }
+Card createNewCard(char *frontText, char *backText, size_t value) {
+  Card newCard = malloc(sizeof(card));
 
-void enq(Deck deck, char *front, char *back, int x) {
+  newCard->front = frontText;
+  newCard->back = backText;
+  newCard->index = 0;
+  newCard->value = value;
+  newCard->left = newCard->right = NULL;
 
-  Card *start = deck->next;
+  return newCard;
+}
 
-  Card *temp = malloc(sizeof(Card));
-  temp->text = (char **)malloc(2 * sizeof(char *));
+size_t parentIndex(size_t i) { return i / 2; }
 
-  temp->text[0] = strdup(front);
-  temp->text[1] = strdup(back);
-  temp->val = x;
-  temp->next = NULL;
+size_t leftIndex(size_t i) { return 2 * i; }
 
-  if (isEmpty(deck)) {
-    deck->next = temp;
+size_t rightIndex(size_t i) { return 2 * i + 1; }
+
+bool isEmpty(Deck deck) { return deck->size == 0; }
+
+Card getMax(Deck deck) {
+  if (deck->size < 1) {
+    perror("heap underflow");
+    return NULL;
+  }
+
+  return deck->cards[0];
+}
+
+void swapCards(Card a, Card b) {
+  Card temp = a;
+  a = b;
+  b = temp;
+}
+
+void maxHeapify(Deck deck, size_t i) {
+  Card l = deck->cards[i]->left;
+  Card r = deck->cards[i]->right;
+
+  int largest = 0;
+
+  // BUG l and r are null
+  if (l && l->index < deck->size && l->value > deck->cards[i]->value) {
+    largest = l->index;
+  } else {
+    largest = i;
+  }
+  if (r && r->index < deck->size && r->value > deck->cards[largest]->value) {
+    largest = r->index;
+  }
+  if (largest != i) {
+    swapCards(deck->cards[i], deck->cards[largest]);
+    maxHeapify(deck, largest);
+  }
+}
+
+void increaseKey(Deck deck, Card card, size_t newValue) {
+  if (newValue < card->value) {
+    perror("New key is smaller than old key");
     return;
   }
 
-  if (deck->next->val > x) {
-
-    temp->next = deck->next;
-    deck->next = temp;
-
-  } else {
-
-    while (start->next != NULL && start->next->val < x) {
-
-      start = start->next;
-    }
-    temp->next = start->next;
-    start->next = temp;
+  card->value = newValue;
+  // BUG card->index is unitialized/overflowed
+  size_t i = card->index;
+  while (i > 0 && deck->cards[parentIndex(i)]->value < deck->cards[i]->value) {
+    swapCards(deck->cards[i], deck->cards[parentIndex(i)]);
+    i = parentIndex(i);
   }
 }
 
-Card *deq(Deck deck) {
+void enq(Deck deck, Card card) {
+  deck->size++;
 
-  if (isEmpty(deck))
-    return NULL;
+  size_t newValue = card->value;
 
-  Card *top = deck->next;
-  deck->next = top->next;
-  return top;
+  card->value = 0;
+  deck->cards[deck->size - 1] = card;
+  card->index = deck->size - 1;
+
+  increaseKey(deck, card, newValue);
+}
+
+Card deq(Deck deck) {
+  Card max = getMax(deck);
+
+  deck->cards[0] = deck->cards[deck->size - 1];
+  deck->size--;
+
+  maxHeapify(deck, 0);
+
+  return max;
+}
+
+void destroyDeck(Deck deck) {
+  for (size_t i = 0; i < deck->size; i++) {
+    free(deck->cards[i]);
+  }
+
+  free(deck->cards);
+
+  free(deck);
 }
 
 #ifdef TEST
 
 int main() {
-  Deck deck = newDeck();
-  enq(deck, "front2", "back2", 1);
-  enq(deck, "front1", "back1", 2);
-  enq(deck, "front3", "back3", 3);
+  Deck deck = createNewDeck();
+  Card a = createNewCard("Front 1", "Back 1", 2);
+  Card b = createNewCard("Front 2", "Back 2", 1);
+  Card c = createNewCard("Front 3", "Back 3", 3);
+
+  enq(deck, a);
+  enq(deck, b);
+  enq(deck, c);
 
   while (!isEmpty(deck)) {
-    Card *top = deq(deck);
+    Card top = deq(deck);
+
+    printf("%s\n", top->front);
+    printf("%s\n", top->back);
   }
+
+  destroyDeck(deck);
+
   return 0;
 }
 
