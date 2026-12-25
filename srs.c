@@ -63,7 +63,6 @@ void runCards(Deck deck) {
         Card newCard = createNewCard(current_card->front, current_card->back,
                                      current_card->value + x);
         enq(deck, newCard);
-        destroyDeck(deck);
         return;
       }
     }
@@ -71,6 +70,8 @@ void runCards(Deck deck) {
 }
 
 void openDeck(Deck deck) {
+  readFile(deck);
+
   if (!isEmpty(deck))
     runCards(deck);
   else {
@@ -106,13 +107,7 @@ void addCard(Deck deck) {
 void emptyQueue(Deck deck) {
   FILE *fp = fopen("cards_temp.txt", "w");
 
-  while (!isEmpty(deck)) {
-    Card current_card = deq(deck);
-    fputs(current_card->front, fp);
-    fputs(current_card->back, fp);
-
-    free(current_card);
-  }
+  destroyDeck(deck);
 
   fclose(fp);
 
