@@ -1,4 +1,5 @@
 #include "deck.h"
+#include <assert.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,10 +42,16 @@ Card getMax(Deck deck) {
   return deck->cards[0];
 }
 
-void swapCards(Card a, Card b) {
-  Card temp = a;
-  a = b;
-  b = temp;
+void swapCards(Card *a, Card *b) {
+  size_t a_index = (*a)->index;
+  size_t b_index = (*b)->index;
+
+  Card temp = *a;
+  *a = *b;
+  *b = temp;
+
+  assert((*a)->index == b_index);
+  assert((*b)->index == a_index);
 }
 
 void maxHeapify(Deck deck, size_t i) {
@@ -65,7 +72,7 @@ void maxHeapify(Deck deck, size_t i) {
     largest = r_index;
   }
   if (largest != i) {
-    swapCards(deck->cards[i], deck->cards[largest]);
+    swapCards(&deck->cards[i], &deck->cards[largest]);
     maxHeapify(deck, largest);
   }
 }
@@ -80,7 +87,7 @@ void increaseKey(Deck deck, Card card, size_t newValue) {
   // BUG card->index is unitialized/overflowed
   size_t i = card->index;
   while (i > 0 && deck->cards[parentIndex(i)]->value < deck->cards[i]->value) {
-    swapCards(deck->cards[i], deck->cards[parentIndex(i)]);
+    swapCards(&deck->cards[i], &deck->cards[parentIndex(i)]);
     i = parentIndex(i);
   }
 }
@@ -102,6 +109,7 @@ Card deq(Deck deck) {
   Card max = getMax(deck);
 
   deck->cards[0] = deck->cards[deck->size - 1];
+  deck->cards[0]->index = 0;
   deck->size--;
 
   maxHeapify(deck, 0);
@@ -132,6 +140,14 @@ int main() {
   Card a = createNewCard("Front 1", "Back 1", 2);
   Card b = createNewCard("Front 2", "Back 2", 1);
   Card c = createNewCard("Front 3", "Back 3", 3);
+
+  a->index = 0;
+  b->index = 1;
+
+  swapCards(&a, &b);
+
+  assert(a->index == 1);
+  assert(b->index == 0);
 
   enq(deck, a);
   enq(deck, b);

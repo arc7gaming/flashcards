@@ -34,7 +34,7 @@ bool isEmpty(Deck deck);
 
 Card getMax(Deck deck);
 
-void swapCards(Card a, Card b);
+void swapCards(Card *a, Card *b);
 
 void maxHeapify(Deck deck, size_t i);
 
