@@ -1,7 +1,7 @@
 #include "srs.h"
 #include <stdio.h>
 
-int main(int argc, char **argv) {
+int main() {
 
   Deck deck = createNewDeck();
   readFile(deck);

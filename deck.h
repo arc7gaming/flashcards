@@ -11,8 +11,6 @@ typedef struct card {
   size_t value;
   char *front;
   char *back;
-  Card left;
-  Card right;
 } card;
 
 typedef struct deck *Deck;
@@ -45,6 +43,8 @@ void increaseKey(Deck deck, Card card, size_t newValue);
 void enq(Deck deck, Card card);
 
 Card deq(Deck deck);
+
+void destroyCard(Card card);
 
 void destroyDeck(Deck deck);
 

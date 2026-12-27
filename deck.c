@@ -1,4 +1,5 @@
 #include "deck.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,7 +20,6 @@ Card createNewCard(char *frontText, char *backText, size_t value) {
   newCard->back = backText;
   newCard->index = 0;
   newCard->value = value;
-  newCard->left = newCard->right = NULL;
 
   return newCard;
 }
@@ -48,19 +48,21 @@ void swapCards(Card a, Card b) {
 }
 
 void maxHeapify(Deck deck, size_t i) {
-  Card l = deck->cards[i]->left;
-  Card r = deck->cards[i]->right;
+  size_t l_index = leftIndex(i);
+  size_t r_index = rightIndex(i);
 
-  int largest = 0;
+  size_t largest = 0;
 
   // BUG l and r are null
-  if (l && l->index < deck->size && l->value > deck->cards[i]->value) {
-    largest = l->index;
+  if (l_index < deck->size &&
+      deck->cards[l_index]->value > deck->cards[i]->value) {
+    largest = l_index;
   } else {
     largest = i;
   }
-  if (r && r->index < deck->size && r->value > deck->cards[largest]->value) {
-    largest = r->index;
+  if (r_index < deck->size &&
+      deck->cards[r_index]->value > deck->cards[largest]->value) {
+    largest = r_index;
   }
   if (largest != i) {
     swapCards(deck->cards[i], deck->cards[largest]);
@@ -85,6 +87,7 @@ void increaseKey(Deck deck, Card card, size_t newValue) {
 
 void enq(Deck deck, Card card) {
   deck->size++;
+  deck->cards = realloc(deck->cards, sizeof(Card) * deck->size);
 
   size_t newValue = card->value;
 
@@ -106,9 +109,15 @@ Card deq(Deck deck) {
   return max;
 }
 
+void destroyCard(Card card) {
+  free(card->front);
+  free(card->back);
+  free(card);
+}
+
 void destroyDeck(Deck deck) {
   for (size_t i = 0; i < deck->size; i++) {
-    free(deck->cards[i]);
+    destroyCard(deck->cards[i]);
   }
 
   free(deck->cards);
