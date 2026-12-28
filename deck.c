@@ -105,9 +105,10 @@ void enq(Deck deck, Card card) {
 
 Card deq(Deck deck) {
   Card max = createNewCard("", "", 0);
-  memcpy(max, getMax(deck), sizeof(card));
+  *max = *getMax(deck);
 
   swapCards(&deck->cards[0], &deck->cards[deck->size - 1]);
+  free(deck->cards[deck->size - 1]);
   deck->size--;
 
   maxHeapify(deck, 0);
