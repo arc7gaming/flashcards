@@ -2,10 +2,10 @@ CC = clang
 
 CFLAGS = -Wall -Wextra -std=c23
 
-bin/flashcards: bin/main.o bin/srs.o bin/deck.o
+flashcards: bin/main.o bin/srs.o bin/deck.o
 	$(CC) $(CFLAGS) -o bin/flashcards bin/main.o bin/srs.o bin/deck.o
 
-bin/debug: bin/debugmain.o bin/debugsrs.o bin/debugdeck.o
+debug: bin/debugmain.o bin/debugsrs.o bin/debugdeck.o
 	$(CC) $(CFLAGS) -g -O0 -o bin/debug bin/debugmain.o bin/debugsrs.o bin/debugdeck.o
 
 bin/main.o: srs.h

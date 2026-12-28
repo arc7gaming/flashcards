@@ -25,11 +25,11 @@ Card createNewCard(char *frontText, char *backText, size_t value) {
   return newCard;
 }
 
-size_t parentIndex(size_t i) { return i / 2; }
+size_t parentIndex(size_t i) { return ((i + 1) / 2) - 1; }
 
-size_t leftIndex(size_t i) { return 2 * i; }
+size_t leftIndex(size_t i) { return (2 * (i + 1)) - 1; }
 
-size_t rightIndex(size_t i) { return 2 * i + 1; }
+size_t rightIndex(size_t i) { return ((2 * (i + 1)) + 1) - 1; }
 
 bool isEmpty(Deck deck) { return deck->size == 0; }
 
@@ -45,13 +45,11 @@ Card getMax(Deck deck) {
 void swapCards(Card *a, Card *b) {
   size_t a_index = (*a)->index;
   size_t b_index = (*b)->index;
-
   Card temp = *a;
   *a = *b;
   *b = temp;
-
-  assert((*a)->index == b_index);
-  assert((*b)->index == a_index);
+  (*a)->index = a_index;
+  (*b)->index = b_index;
 }
 
 void maxHeapify(Deck deck, size_t i) {
@@ -84,8 +82,8 @@ void increaseKey(Deck deck, Card card, size_t newValue) {
   }
 
   card->value = newValue;
-  // BUG card->index is unitialized/overflowed
   size_t i = card->index;
+
   while (i > 0 && deck->cards[parentIndex(i)]->value < deck->cards[i]->value) {
     swapCards(&deck->cards[i], &deck->cards[parentIndex(i)]);
     i = parentIndex(i);
@@ -106,10 +104,10 @@ void enq(Deck deck, Card card) {
 }
 
 Card deq(Deck deck) {
-  Card max = getMax(deck);
+  Card max = createNewCard("", "", 0);
+  memcpy(max, getMax(deck), sizeof(card));
 
-  deck->cards[0] = deck->cards[deck->size - 1];
-  deck->cards[0]->index = 0;
+  swapCards(&deck->cards[0], &deck->cards[deck->size - 1]);
   deck->size--;
 
   maxHeapify(deck, 0);
@@ -141,24 +139,33 @@ int main() {
   Card b = createNewCard("Front 2", "Back 2", 1);
   Card c = createNewCard("Front 3", "Back 3", 3);
 
-  a->index = 0;
-  b->index = 1;
-
   swapCards(&a, &b);
 
-  assert(a->index == 1);
-  assert(b->index == 0);
+  assert(a->value == 1);
+  assert(b->value == 2);
+
+  swapCards(&a, &b);
 
   enq(deck, a);
   enq(deck, b);
   enq(deck, c);
 
-  while (!isEmpty(deck)) {
-    Card top = deq(deck);
+  assert(deck->size == 3);
 
-    printf("%s\n", top->front);
-    printf("%s\n", top->back);
-  }
+  Card top = deq(deck);
+
+  assert(top->index == 0);
+  assert(top->value == 3);
+
+  top = deq(deck);
+
+  assert(top->index == 0);
+  assert(top->value == 2);
+
+  top = deq(deck);
+
+  assert(top->index == 0);
+  assert(top->value == 1);
 
   destroyDeck(deck);
 
