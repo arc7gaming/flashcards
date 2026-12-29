@@ -104,8 +104,8 @@ void enq(Deck deck, Card card) {
 }
 
 Card deq(Deck deck) {
-  Card max = createNewCard("", "", 0);
-  *max = *getMax(deck);
+  Card max = createNewCard(getMax(deck)->front, getMax(deck)->back,
+                           getMax(deck)->value);
 
   swapCards(&deck->cards[0], &deck->cards[deck->size - 1]);
   free(deck->cards[deck->size - 1]);
@@ -155,15 +155,21 @@ int main() {
 
   Card top = deq(deck);
 
+  assert(deck->size == 2);
+
   assert(top->index == 0);
   assert(top->value == 3);
 
   top = deq(deck);
 
+  assert(deck->size == 1);
+
   assert(top->index == 0);
   assert(top->value == 2);
 
   top = deq(deck);
+
+  assert(deck->size == 0);
 
   assert(top->index == 0);
   assert(top->value == 1);

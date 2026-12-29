@@ -1,4 +1,6 @@
 #include "srs.h"
+#include "deck.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,9 +12,9 @@ void readFile(Deck deck) {
   }
   char line[1024];
 
-  int i = 0;
-  char *front;
-  char *back;
+  size_t i = 0;
+  char *front = "";
+  char *back = "";
 
   while (fgets(line, sizeof(line), fp)) {
     if (i == 0) {
@@ -43,26 +45,42 @@ void runCards(Deck deck) {
 
     printf("\n%s\n", current_card->back);
 
-    printf("Enter fail/pass(1/2): ");
+    printf("Enter pass/fail(1/2): ");
 
-    int x;
+    size_t x = 0;
 
     char buffer[1024];
     while (fgets(buffer, sizeof(buffer), stdin)) {
-      if (sscanf(buffer, "%d", &x) == 1) {
-        if (x >= 2) { // pass
-          x = 2;
-        } else { // fail
-          x = 1;
+      if (sscanf(buffer, "%zu", &x) == 1) {
+        if (x >= 2) { // fail
+          current_card->value *= 2;
+        } else { // pass
+          current_card->value /= 2;
         }
         Card newCard = createNewCard(current_card->front, current_card->back,
-                                     current_card->value + x);
+                                     current_card->value);
         enq(deck, newCard);
+#ifdef DEBUG
+        for (size_t i = 0; i < deck->size; i++) {
+          printf("\nindex: %zu\n", deck->cards[i]->index);
+          printf("front: %s", deck->cards[i]->front);
+          printf("back: %s", deck->cards[i]->back);
+          printf("\nvalue: %zu\n", deck->cards[i]->value);
+        }
+#endif
         break;
       } else {
         Card newCard = createNewCard(current_card->front, current_card->back,
-                                     current_card->value + x);
+                                     current_card->value);
         enq(deck, newCard);
+#ifdef DEBUG
+        for (size_t i = 0; i < deck->size; i++) {
+          printf("\nindex: %zu\n", deck->cards[i]->index);
+          printf("front: %s", deck->cards[i]->front);
+          printf("back: %s", deck->cards[i]->back);
+          printf("\nvalue: %zu\n", deck->cards[i]->value);
+        }
+#endif
         return;
       }
     }
@@ -70,8 +88,6 @@ void runCards(Deck deck) {
 }
 
 void openDeck(Deck deck) {
-  readFile(deck);
-
   if (!isEmpty(deck))
     runCards(deck);
   else {
@@ -105,12 +121,15 @@ void addCard(Deck deck) {
 }
 
 void emptyQueue(Deck deck) {
-  FILE *fp = fopen("cards_temp.txt", "w");
+  FILE *fp = fopen("cards.txt", "w");
+
+  while (!isEmpty(deck)) {
+    Card top = deq(deck);
+    fprintf(fp, "%s", top->front);
+    fprintf(fp, "%s", top->back);
+  }
 
   destroyDeck(deck);
 
   fclose(fp);
-
-  remove("cards.txt");
-  rename("cards_temp.txt", "cards.txt");
 }

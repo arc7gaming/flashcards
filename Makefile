@@ -26,7 +26,7 @@ bin/debugmain.o: srs.h
 
 bin/debugsrs.o: srs.h
 	mkdir -p bin
-	$(CC) $(CFLAGS) -g -O0 -c srs.c -o bin/debugsrs.o
+	$(CC) $(CFLAGS) -g -O0 -c srs.c -o bin/debugsrs.o -DDEBUG
 
 bin/debugdeck.o: deck.h
 	mkdir -p bin
