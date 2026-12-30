@@ -7,7 +7,7 @@
 
 void readFile(Deck *deck) {
   FILE *fp = fopen("cards.txt", "r");
-  if (fp == NULL) {
+  if (fp == nullptr) {
     return;
   }
   char line[1024];
@@ -19,9 +19,15 @@ void readFile(Deck *deck) {
   while (fgets(line, sizeof(line), fp)) {
     if (i == 0) {
       front = strdup(line);
+      if (front == nullptr) {
+        exit(EXIT_FAILURE);
+      }
       i++;
     } else if (i == 1) {
       back = strdup(line);
+      if (back == nullptr) {
+        exit(EXIT_FAILURE);
+      }
       i = 0;
       Card *newCard = createNewCard(front, back, 1);
       enq(deck, newCard);
@@ -65,7 +71,7 @@ void runCards(Deck *deck) {
           printf("\nindex: %zu\n", deck->cards[i]->index);
           printf("front: %s", deck->cards[i]->front);
           printf("back: %s", deck->cards[i]->back);
-          printf("\nvalue: %.2lf\n", deck->cards[i]->value);
+          printf("\nvalue: %.2g\n", deck->cards[i]->value);
         }
 #endif
         break;
@@ -78,7 +84,7 @@ void runCards(Deck *deck) {
           printf("\nindex: %zu\n", deck->cards[i]->index);
           printf("front: %s", deck->cards[i]->front);
           printf("back: %s", deck->cards[i]->back);
-          printf("\nvalue: %.2lf\n", deck->cards[i]->value);
+          printf("\nvalue: %.2g\n", deck->cards[i]->value);
         }
 #endif
         return;
@@ -97,6 +103,9 @@ void openDeck(Deck *deck) {
 
 void addCard(Deck *deck) {
   FILE *fp = fopen("cards.txt", "a");
+  if (fp == nullptr) {
+    exit(EXIT_FAILURE);
+  }
 
   printf("Enter front: ");
 
@@ -113,7 +122,13 @@ void addCard(Deck *deck) {
   fprintf(fp, "%s", back);
 
   char *front_copy = strdup(front);
+  if (front_copy == nullptr) {
+    exit(EXIT_FAILURE);
+  }
   char *back_copy = strdup(back);
+  if (back_copy == nullptr) {
+    exit(EXIT_FAILURE);
+  }
   Card *newCard = createNewCard(front_copy, back_copy, 1);
   enq(deck, newCard);
 
@@ -122,6 +137,9 @@ void addCard(Deck *deck) {
 
 void emptyQueue(Deck *deck) {
   FILE *fp = fopen("cards_temp.txt", "w");
+  if (fp == nullptr) {
+    exit(EXIT_FAILURE);
+  }
 
   while (!isEmpty(deck)) {
     Card *card = deq(deck);

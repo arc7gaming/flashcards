@@ -9,7 +9,13 @@
 Deck *createNewDeck() {
 
   Deck *newDeck = malloc(sizeof(Deck));
+  if (newDeck == nullptr) {
+    exit(EXIT_FAILURE);
+  }
   newDeck->cards = malloc(sizeof(Card *));
+  if (newDeck->cards == nullptr) {
+    exit(EXIT_FAILURE);
+  }
   newDeck->size = 0;
 
   return newDeck;
@@ -17,6 +23,9 @@ Deck *createNewDeck() {
 
 Card *createNewCard(char *frontText, char *backText, double value) {
   Card *newCard = malloc(sizeof(Card));
+  if (newCard == nullptr) {
+    exit(EXIT_FAILURE);
+  }
 
   newCard->front = frontText;
   newCard->back = backText;
@@ -31,7 +40,7 @@ bool isEmpty(Deck *deck) { return deck->size == 0; }
 Card *getMax(Deck *deck) {
   if (deck->size < 1) {
     perror("heap underflow");
-    return NULL;
+    exit(EXIT_FAILURE);
   }
 
   return deck->cards[0];
@@ -72,7 +81,7 @@ void maxHeapify(Deck *deck, size_t i) {
 void increaseKey(Deck *deck, Card *card, double newValue) {
   if (newValue < card->value) {
     perror("New key is smaller than old key");
-    return;
+    exit(EXIT_FAILURE);
   }
 
   card->value = newValue;
@@ -87,6 +96,9 @@ void increaseKey(Deck *deck, Card *card, double newValue) {
 void enq(Deck *deck, Card *card) {
   deck->size++;
   deck->cards = realloc(deck->cards, sizeof(Card *) * deck->size);
+  if (deck->cards == nullptr) {
+    exit(EXIT_FAILURE);
+  }
 
   double newValue = card->value;
   card->value = DBL_MIN;

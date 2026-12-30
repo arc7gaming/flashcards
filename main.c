@@ -26,7 +26,7 @@ int main() {
       addCard(deck);
     } else {
       emptyQueue(deck);
-      return EXIT_SUCCESS;
+      exit(EXIT_SUCCESS);
     }
   }
 }
