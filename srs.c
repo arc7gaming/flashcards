@@ -121,7 +121,7 @@ void addCard(Deck deck) {
 }
 
 void emptyQueue(Deck deck) {
-  FILE *fp = fopen("cards.txt", "w");
+  FILE *fp = fopen("cards_temp.txt", "w");
 
   while (!isEmpty(deck)) {
     Card top = deq(deck);
@@ -132,4 +132,7 @@ void emptyQueue(Deck deck) {
   destroyDeck(deck);
 
   fclose(fp);
+
+  remove("cards.txt");
+  rename("cards_temp.txt", "cards.txt");
 }
