@@ -168,8 +168,6 @@ int main() {
   assert(top->value == 1);
 
   destroyDeck(deck);
-
-  return 0;
 }
 
 #endif
