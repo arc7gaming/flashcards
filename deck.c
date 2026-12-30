@@ -6,17 +6,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-Deck createNewDeck() {
+Deck *createNewDeck() {
 
-  Deck newDeck = malloc(sizeof(deck));
-  newDeck->cards = malloc(sizeof(Card));
+  Deck *newDeck = malloc(sizeof(Deck));
+  newDeck->cards = malloc(sizeof(Card *));
   newDeck->size = 0;
 
   return newDeck;
 }
 
-Card createNewCard(char *frontText, char *backText, double value) {
-  Card newCard = malloc(sizeof(card));
+Card *createNewCard(char *frontText, char *backText, double value) {
+  Card *newCard = malloc(sizeof(Card));
 
   newCard->front = frontText;
   newCard->back = backText;
@@ -26,9 +26,9 @@ Card createNewCard(char *frontText, char *backText, double value) {
   return newCard;
 }
 
-bool isEmpty(Deck deck) { return deck->size == 0; }
+bool isEmpty(Deck *deck) { return deck->size == 0; }
 
-Card getMax(Deck deck) {
+Card *getMax(Deck *deck) {
   if (deck->size < 1) {
     perror("heap underflow");
     return NULL;
@@ -37,17 +37,17 @@ Card getMax(Deck deck) {
   return deck->cards[0];
 }
 
-void swapCards(Card *a, Card *b) {
+void swapCards(Card **a, Card **b) {
   size_t a_index = (*a)->index;
   size_t b_index = (*b)->index;
-  Card temp = *a;
+  Card *temp = *a;
   *a = *b;
   *b = temp;
   (*a)->index = a_index;
   (*b)->index = b_index;
 }
 
-void maxHeapify(Deck deck, size_t i) {
+void maxHeapify(Deck *deck, size_t i) {
   size_t l_index = LEFT(i);
   size_t r_index = RIGHT(i);
 
@@ -69,7 +69,7 @@ void maxHeapify(Deck deck, size_t i) {
   }
 }
 
-void increaseKey(Deck deck, Card card, double newValue) {
+void increaseKey(Deck *deck, Card *card, double newValue) {
   if (newValue < card->value) {
     perror("New key is smaller than old key");
     return;
@@ -84,9 +84,9 @@ void increaseKey(Deck deck, Card card, double newValue) {
   }
 }
 
-void enq(Deck deck, Card card) {
+void enq(Deck *deck, Card *card) {
   deck->size++;
-  deck->cards = realloc(deck->cards, sizeof(Card) * deck->size);
+  deck->cards = realloc(deck->cards, sizeof(Card *) * deck->size);
 
   double newValue = card->value;
   card->value = DBL_MIN;
@@ -96,9 +96,9 @@ void enq(Deck deck, Card card) {
   increaseKey(deck, card, newValue);
 }
 
-Card deq(Deck deck) {
-  Card max = createNewCard(getMax(deck)->front, getMax(deck)->back,
-                           getMax(deck)->value);
+Card *deq(Deck *deck) {
+  Card *max = createNewCard(getMax(deck)->front, getMax(deck)->back,
+                            getMax(deck)->value);
 
   swapCards(&deck->cards[0], &deck->cards[deck->size - 1]);
   free(deck->cards[deck->size - 1]);
@@ -109,13 +109,13 @@ Card deq(Deck deck) {
   return max;
 }
 
-void destroyCard(Card card) {
+void destroyCard(Card *card) {
   free(card->front);
   free(card->back);
   free(card);
 }
 
-void destroyDeck(Deck deck) {
+void destroyDeck(Deck *deck) {
   for (size_t i = 0; i < deck->size; i++) {
     destroyCard(deck->cards[i]);
   }
@@ -128,10 +128,10 @@ void destroyDeck(Deck deck) {
 #ifdef TEST
 
 int main() {
-  Deck deck = createNewDeck();
-  Card a = createNewCard("Front 1", "Back 1", 2);
-  Card b = createNewCard("Front 2", "Back 2", 1);
-  Card c = createNewCard("Front 3", "Back 3", 3);
+  Deck *deck = createNewDeck();
+  Card *a = createNewCard("Front 1", "Back 1", 2);
+  Card *b = createNewCard("Front 2", "Back 2", 1);
+  Card *c = createNewCard("Front 3", "Back 3", 3);
 
   swapCards(&a, &b);
 
@@ -146,26 +146,26 @@ int main() {
 
   assert(deck->size == 3);
 
-  Card top = deq(deck);
+  Card *card = deq(deck);
 
   assert(deck->size == 2);
 
-  assert(top->index == 0);
-  assert(top->value == 3);
+  assert(card->index == 0);
+  assert(card->value == 3);
 
-  top = deq(deck);
+  card = deq(deck);
 
   assert(deck->size == 1);
 
-  assert(top->index == 0);
-  assert(top->value == 2);
+  assert(card->index == 0);
+  assert(card->value == 2);
 
-  top = deq(deck);
+  card = deq(deck);
 
   assert(deck->size == 0);
 
-  assert(top->index == 0);
-  assert(top->value == 1);
+  assert(card->index == 0);
+  assert(card->value == 1);
 
   destroyDeck(deck);
 }

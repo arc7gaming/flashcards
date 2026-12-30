@@ -4,7 +4,7 @@
 
 int main() {
 
-  Deck deck = createNewDeck();
+  Deck *deck = createNewDeck();
   readFile(deck);
 
   for (;;) {

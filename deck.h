@@ -8,25 +8,21 @@
 #define LEFT(i) ((2 * (i + 1)) - 1)
 #define RIGHT(i) ((((2 * (i + 1)) + 1) - 1))
 
-typedef struct card *Card;
-
-typedef struct card {
+typedef struct Card {
   size_t index;
   double value;
   char *front;
   char *back;
-} card;
+} Card;
 
-typedef struct deck *Deck;
-
-typedef struct deck {
-  Card *cards;
+typedef struct Deck {
+  Card **cards;
   size_t size;
-} deck;
+} Deck;
 
-Deck createNewDeck();
+Deck *createNewDeck();
 
-Card createNewCard(char *frontText, char *backText, double value);
+Card *createNewCard(char *frontText, char *backText, double value);
 
 size_t parentIndex(size_t i);
 
@@ -34,22 +30,22 @@ size_t leftIndex(size_t i);
 
 size_t rightIndex(size_t i);
 
-bool isEmpty(Deck deck);
+bool isEmpty(Deck *deck);
 
-Card getMax(Deck deck);
+Card *getMax(Deck *deck);
 
-void swapCards(Card *a, Card *b);
+void swapCards(Card **a, Card **b);
 
-void maxHeapify(Deck deck, size_t i);
+void maxHeapify(Deck *deck, size_t i);
 
-void increaseKey(Deck deck, Card card, double newValue);
+void increaseKey(Deck *deck, Card *card, double newValue);
 
-void enq(Deck deck, Card card);
+void enq(Deck *deck, Card *card);
 
-Card deq(Deck deck);
+Card *deq(Deck *deck);
 
-void destroyCard(Card card);
+void destroyCard(Card *card);
 
-void destroyDeck(Deck deck);
+void destroyDeck(Deck *deck);
 
 #endif

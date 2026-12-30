@@ -3,14 +3,14 @@
 
 #include "deck.h"
 
-void readFile(Deck deck);
+void readFile(Deck *deck);
 
-void runCards(Deck deck);
+void runCards(Deck *deck);
 
-void openDeck(Deck deck);
+void openDeck(Deck *deck);
 
-void addCard(Deck deck);
+void addCard(Deck *deck);
 
-void emptyQueue(Deck deck);
+void emptyQueue(Deck *deck);
 
 #endif

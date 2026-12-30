@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void readFile(Deck deck) {
+void readFile(Deck *deck) {
   FILE *fp = fopen("cards.txt", "r");
   if (fp == NULL) {
     return;
@@ -23,19 +23,19 @@ void readFile(Deck deck) {
     } else if (i == 1) {
       back = strdup(line);
       i = 0;
-      Card newCard = createNewCard(front, back, 1);
+      Card *newCard = createNewCard(front, back, 1);
       enq(deck, newCard);
     }
   }
   fclose(fp);
 }
 
-void runCards(Deck deck) {
+void runCards(Deck *deck) {
 
   printf("Enter q to quit");
 
   for (;;) {
-    Card current_card = deq(deck);
+    Card *current_card = deq(deck);
 
     printf("\n%s\n", current_card->front);
 
@@ -57,8 +57,8 @@ void runCards(Deck deck) {
         } else { // pass
           current_card->value = (current_card->value) / 2;
         }
-        Card newCard = createNewCard(current_card->front, current_card->back,
-                                     current_card->value);
+        Card *newCard = createNewCard(current_card->front, current_card->back,
+                                      current_card->value);
         enq(deck, newCard);
 #ifdef DEBUG
         for (size_t i = 0; i < deck->size; i++) {
@@ -70,8 +70,8 @@ void runCards(Deck deck) {
 #endif
         break;
       } else {
-        Card newCard = createNewCard(current_card->front, current_card->back,
-                                     current_card->value);
+        Card *newCard = createNewCard(current_card->front, current_card->back,
+                                      current_card->value);
         enq(deck, newCard);
 #ifdef DEBUG
         for (size_t i = 0; i < deck->size; i++) {
@@ -87,7 +87,7 @@ void runCards(Deck deck) {
   }
 }
 
-void openDeck(Deck deck) {
+void openDeck(Deck *deck) {
   if (!isEmpty(deck))
     runCards(deck);
   else {
@@ -95,7 +95,7 @@ void openDeck(Deck deck) {
   }
 }
 
-void addCard(Deck deck) {
+void addCard(Deck *deck) {
   FILE *fp = fopen("cards.txt", "a");
 
   printf("Enter front: ");
@@ -114,19 +114,19 @@ void addCard(Deck deck) {
 
   char *front_copy = strdup(front);
   char *back_copy = strdup(back);
-  Card newCard = createNewCard(front_copy, back_copy, 1);
+  Card *newCard = createNewCard(front_copy, back_copy, 1);
   enq(deck, newCard);
 
   fclose(fp);
 }
 
-void emptyQueue(Deck deck) {
+void emptyQueue(Deck *deck) {
   FILE *fp = fopen("cards_temp.txt", "w");
 
   while (!isEmpty(deck)) {
-    Card top = deq(deck);
-    fprintf(fp, "%s", top->front);
-    fprintf(fp, "%s", top->back);
+    Card *card = deq(deck);
+    fprintf(fp, "%s", card->front);
+    fprintf(fp, "%s", card->back);
   }
 
   destroyDeck(deck);
