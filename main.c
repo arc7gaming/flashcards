@@ -1,5 +1,6 @@
 #include "srs.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 int main() {
 
@@ -25,9 +26,7 @@ int main() {
       addCard(deck);
     } else {
       emptyQueue(deck);
-      return 0;
+      return EXIT_SUCCESS;
     }
   }
-
-  return 0;
 }

@@ -55,7 +55,7 @@ void runCards(Deck deck) {
         if (x >= 2) { // fail
           current_card->value *= 2;
         } else { // pass
-          current_card->value /= 2;
+          current_card->value = (current_card->value) / 2;
         }
         Card newCard = createNewCard(current_card->front, current_card->back,
                                      current_card->value);
@@ -65,7 +65,7 @@ void runCards(Deck deck) {
           printf("\nindex: %zu\n", deck->cards[i]->index);
           printf("front: %s", deck->cards[i]->front);
           printf("back: %s", deck->cards[i]->back);
-          printf("\nvalue: %zu\n", deck->cards[i]->value);
+          printf("\nvalue: %.2lf\n", deck->cards[i]->value);
         }
 #endif
         break;
@@ -78,7 +78,7 @@ void runCards(Deck deck) {
           printf("\nindex: %zu\n", deck->cards[i]->index);
           printf("front: %s", deck->cards[i]->front);
           printf("back: %s", deck->cards[i]->back);
-          printf("\nvalue: %zu\n", deck->cards[i]->value);
+          printf("\nvalue: %.2lf\n", deck->cards[i]->value);
         }
 #endif
         return;

@@ -4,11 +4,15 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#define PARENT(i) (((i + 1) / 2) - 1)
+#define LEFT(i) ((2 * (i + 1)) - 1)
+#define RIGHT(i) ((((2 * (i + 1)) + 1) - 1))
+
 typedef struct card *Card;
 
 typedef struct card {
   size_t index;
-  size_t value;
+  double value;
   char *front;
   char *back;
 } card;
@@ -22,7 +26,7 @@ typedef struct deck {
 
 Deck createNewDeck();
 
-Card createNewCard(char *frontText, char *backText, size_t value);
+Card createNewCard(char *frontText, char *backText, double value);
 
 size_t parentIndex(size_t i);
 
@@ -38,7 +42,7 @@ void swapCards(Card *a, Card *b);
 
 void maxHeapify(Deck deck, size_t i);
 
-void increaseKey(Deck deck, Card card, size_t newValue);
+void increaseKey(Deck deck, Card card, double newValue);
 
 void enq(Deck deck, Card card);
 

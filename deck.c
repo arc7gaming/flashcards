@@ -1,5 +1,6 @@
 #include "deck.h"
 #include <assert.h>
+#include <float.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +15,7 @@ Deck createNewDeck() {
   return newDeck;
 }
 
-Card createNewCard(char *frontText, char *backText, size_t value) {
+Card createNewCard(char *frontText, char *backText, double value) {
   Card newCard = malloc(sizeof(card));
 
   newCard->front = frontText;
@@ -24,12 +25,6 @@ Card createNewCard(char *frontText, char *backText, size_t value) {
 
   return newCard;
 }
-
-size_t parentIndex(size_t i) { return ((i + 1) / 2) - 1; }
-
-size_t leftIndex(size_t i) { return (2 * (i + 1)) - 1; }
-
-size_t rightIndex(size_t i) { return ((2 * (i + 1)) + 1) - 1; }
 
 bool isEmpty(Deck deck) { return deck->size == 0; }
 
@@ -53,12 +48,11 @@ void swapCards(Card *a, Card *b) {
 }
 
 void maxHeapify(Deck deck, size_t i) {
-  size_t l_index = leftIndex(i);
-  size_t r_index = rightIndex(i);
+  size_t l_index = LEFT(i);
+  size_t r_index = RIGHT(i);
 
   size_t largest = 0;
 
-  // BUG l and r are null
   if (l_index < deck->size &&
       deck->cards[l_index]->value > deck->cards[i]->value) {
     largest = l_index;
@@ -75,7 +69,7 @@ void maxHeapify(Deck deck, size_t i) {
   }
 }
 
-void increaseKey(Deck deck, Card card, size_t newValue) {
+void increaseKey(Deck deck, Card card, double newValue) {
   if (newValue < card->value) {
     perror("New key is smaller than old key");
     return;
@@ -84,9 +78,9 @@ void increaseKey(Deck deck, Card card, size_t newValue) {
   card->value = newValue;
   size_t i = card->index;
 
-  while (i > 0 && deck->cards[parentIndex(i)]->value < deck->cards[i]->value) {
-    swapCards(&deck->cards[i], &deck->cards[parentIndex(i)]);
-    i = parentIndex(i);
+  while (i > 0 && deck->cards[PARENT(i)]->value < deck->cards[i]->value) {
+    swapCards(&deck->cards[i], &deck->cards[PARENT(i)]);
+    i = PARENT(i);
   }
 }
 
@@ -94,9 +88,8 @@ void enq(Deck deck, Card card) {
   deck->size++;
   deck->cards = realloc(deck->cards, sizeof(Card) * deck->size);
 
-  size_t newValue = card->value;
-
-  card->value = 0;
+  double newValue = card->value;
+  card->value = DBL_MIN;
   deck->cards[deck->size - 1] = card;
   card->index = deck->size - 1;
 
