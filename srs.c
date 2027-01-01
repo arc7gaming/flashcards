@@ -59,9 +59,9 @@ void runCards(Deck *deck) {
     while (fgets(buffer, sizeof(buffer), stdin)) {
       if (sscanf(buffer, "%zu", &x) == 1) {
         if (x >= 2) { // fail
-          current_card->value *= 2;
+          current_card->value *= 1.25;
         } else { // pass
-          current_card->value = (current_card->value) / 2;
+          current_card->value *= 0.75;
         }
         Card *newCard = createNewCard(current_card->front, current_card->back,
                                       current_card->value);

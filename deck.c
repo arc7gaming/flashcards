@@ -1,6 +1,5 @@
 #include "deck.h"
 #include <assert.h>
-#include <float.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -101,7 +100,7 @@ void enq(Deck *deck, Card *card) {
   }
 
   double newValue = card->value;
-  card->value = DBL_MIN;
+  card->value = 0;
   deck->cards[deck->size - 1] = card;
   card->index = deck->size - 1;
 

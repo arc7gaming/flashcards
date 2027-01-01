@@ -38,4 +38,3 @@ testdeck: deck.h
 
 clean:
 	rm -rf bin
-	rm -f cards.txt
